@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.example.unscramble.ui
+package com.example.unscramble.viewmodel
 
 /**
  * Data class that represents the game UI state

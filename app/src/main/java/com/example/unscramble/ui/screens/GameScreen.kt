@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.example.unscramble.ui
+package com.example.unscramble.ui.screens
 
 import android.app.Activity
 import androidx.compose.foundation.background
@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.unscramble.R
+import com.example.unscramble.viewmodel.GameViewModel
 import com.example.unscramble.ui.theme.UnscrambleTheme
 
 @Composable

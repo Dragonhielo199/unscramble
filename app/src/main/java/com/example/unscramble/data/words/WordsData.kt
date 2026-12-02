@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.unscramble.data
+package com.example.unscramble.data.words
 
 const val MAX_NO_OF_WORDS = 10
 const val SCORE_INCREASE = 20
