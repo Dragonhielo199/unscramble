@@ -16,8 +16,8 @@
 
 package com.example.unscramble.ui.test
 
-import com.example.unscramble.data.words.MAX_NO_OF_WORDS
-import com.example.unscramble.data.words.SCORE_INCREASE
+import com.example.unscramble.data.MAX_NO_OF_WORDS
+import com.example.unscramble.data.SCORE_INCREASE
 import com.example.unscramble.data.getUnscrambledWord
 import com.example.unscramble.viewmodel.GameViewModel
 import org.junit.Assert.assertEquals
