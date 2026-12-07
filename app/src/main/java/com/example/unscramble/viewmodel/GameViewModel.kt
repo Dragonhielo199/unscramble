@@ -22,7 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.unscramble.data.MAX_NO_OF_WORDS
 import com.example.unscramble.data.SCORE_INCREASE
-import com.example.unscramble.data.words.allWords
+import com.example.unscramble.data.model.Category
+import com.example.unscramble.data.words.animalWords
+import com.example.unscramble.data.words.computerWords
+import com.example.unscramble.data.words.sportWords
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,7 +56,17 @@ class GameViewModel : ViewModel() {
      */
     fun resetGame() {
         usedWords.clear()
-        _uiState.value = GameUiState(currentScrambledWord = pickRandomWordAndShuffle())
+
+        val category = Category.ANIMALES
+        val scrambledWords = pickRandomWordAndShuffle(category)
+
+        _uiState.value = GameUiState(
+            category = category,
+            currentScrambledWord = scrambledWords,
+            hiddenWord = hideWord(currentWord, setOf())
+        )
+
+        updateUserGuess("")
     }
 
     /*
@@ -108,10 +121,15 @@ class GameViewModel : ViewModel() {
             }
         } else{
             // Normal round in the game
+
+            val category = _uiState.value.category
+            val scrambledWord = pickRandomWordAndShuffle(category)
+
             _uiState.update { currentState ->
                 currentState.copy(
                     isGuessedWordWrong = false,
-                    currentScrambledWord = pickRandomWordAndShuffle(),
+                    currentScrambledWord = scrambledWord,
+                    hiddenWord = hideWord(currentWord, setOf()),
                     currentWordCount = currentState.currentWordCount.inc(),
                     score = updatedScore
                 )
@@ -129,14 +147,41 @@ class GameViewModel : ViewModel() {
         return String(tempWord)
     }
 
-    private fun pickRandomWordAndShuffle(): String {
+    private fun pickRandomWordAndShuffle(category: Category): String {
         // Continue picking up a new random word until you get one that hasn't been used before
-        currentWord = allWords.random()
-        return if (usedWords.contains(currentWord)) {
-            pickRandomWordAndShuffle()
+        val words: Set<String>
+
+        if(category == Category.ANIMALES) {
+            words = animalWords
+        } else if (category == Category.INFORMATICA) {
+            words = computerWords
         } else {
-            usedWords.add(currentWord)
-            shuffleCurrentWord(currentWord)
+            words = sportWords
         }
+
+        currentWord = words.random()
+
+        while (usedWords.contains(currentWord)) {
+            currentWord = words.random()
+        }
+
+        usedWords.add(currentWord)
+
+        return shuffleCurrentWord(currentWord)
+    }
+
+    private fun hideWord(word: String, usedLetters: Set<Char>) : String {
+
+        var hiddenWord = ""
+
+        for (letter in word) {
+            if (usedLetters.contains(letter)) {
+                hiddenWord += letter + ""
+            } else {
+                hiddenWord += "_ "
+            }
+        }
+
+        return hiddenWord.trim()
     }
 }
