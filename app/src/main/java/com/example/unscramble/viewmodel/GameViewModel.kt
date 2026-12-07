@@ -20,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.unscramble.data.BONUS_PER_REMAINING_ATTEMPT
 import com.example.unscramble.data.MAX_NO_OF_WORDS
 import com.example.unscramble.data.SCORE_INCREASE
 import com.example.unscramble.data.model.Category
+import com.example.unscramble.data.model.WordResult
 import com.example.unscramble.data.words.animalWords
 import com.example.unscramble.data.words.computerWords
 import com.example.unscramble.data.words.sportWords
@@ -72,7 +74,7 @@ class GameViewModel : ViewModel() {
     /*
      * Update the user's guess
      */
-    fun updateUserGuess(guessedWord: String){
+    fun updateUserGuess(guessedWord: String) {
         userGuess = guessedWord
     }
 
@@ -81,18 +83,67 @@ class GameViewModel : ViewModel() {
      * Increases the score accordingly.
      */
     fun checkUserGuess() {
-        if (userGuess.equals(currentWord, ignoreCase = true)) {
-            // User's guess is correct, increase the score
-            // and call updateGameState() to prepare the game for next round
-            val updatedScore = _uiState.value.score.plus(SCORE_INCREASE)
-            updateGameState(updatedScore)
+        val currentState = _uiState.value
+
+        if (currentState.isWordOver || currentState.isGameOver) {
+            return
+        }
+        if (userGuess.length != 1 || !userGuess[0].isLetter()) {
+            return
+        }
+
+        val letter = userGuess.lowercase()[0]
+
+        if (currentState.usedLetters.contains(letter)) {
+            _uiState.update { state ->
+                state.copy(
+                    isRepeatedLetter = true,
+                    isGuessedWordWrong = true
+                )
+            }
         } else {
-            // User's guess is wrong, show an error
-            _uiState.update { currentState ->
-                currentState.copy(isGuessedWordWrong = true)
+
+            val updatedLetters = currentState.usedLetters + letter
+
+            var failedAttempts = currentState.failedAttempts
+            var remainingAttempts = currentState.remainingAttempts
+
+            if (!currentWord.lowercase().contains(letter)) {
+                failedAttempts++
+                remainingAttempts--
+            }
+
+            var hiddenWord = hideWord(
+                currentWord.lowercase(),
+                updatedLetters
+            )
+
+            var isWordOver = false
+
+            if (!hiddenWord.contains('_')) {
+                isWordOver = true
+            } else if (remainingAttempts == 0) {
+                isWordOver = true
+                hiddenWord = currentWord
+            }
+
+            _uiState.update { state ->
+                state.copy(
+                    usedLetters = updatedLetters,
+                    failedAttempts = failedAttempts,
+                    remainingAttempts = remainingAttempts,
+                    hiddenWord = hiddenWord,
+                    isRepeatedLetter = false,
+                    isGuessedWordWrong = false,
+                    isWordOver = isWordOver
+                )
+            }
+
+            if (isWordOver) {
+                finishWord(remainingAttempts > 0)
             }
         }
-        // Reset user guess
+
         updateUserGuess("")
     }
 
@@ -100,38 +151,40 @@ class GameViewModel : ViewModel() {
      * Skip to next word
      */
     fun skipWord() {
-        updateGameState(_uiState.value.score)
-        // Reset user guess
-        updateUserGuess("")
+        if (_uiState.value.isWordOver && !_uiState.value.isGameOver) {
+            updateGameState()
+            updateUserGuess("")
+        }
     }
 
     /*
      * Picks a new currentWord and currentScrambledWord and updates UiState according to
      * current game state.
      */
-    private fun updateGameState(updatedScore: Int) {
-        if (usedWords.size == MAX_NO_OF_WORDS){
-            //Last round in the game, update isGameOver to true, don't pick a new word
-            _uiState.update { currentState ->
-                currentState.copy(
-                    isGuessedWordWrong = false,
-                    score = updatedScore,
+    private fun updateGameState() {
+        val currentState = _uiState.value
+
+        if (currentState.currentWordCount >= currentState.totalWords) {
+            _uiState.update { state ->
+                state.copy(
                     isGameOver = true
                 )
             }
-        } else{
-            // Normal round in the game
-
-            val category = _uiState.value.category
+        } else {
+            val category = currentState.category
             val scrambledWord = pickRandomWordAndShuffle(category)
 
-            _uiState.update { currentState ->
-                currentState.copy(
-                    isGuessedWordWrong = false,
+            _uiState.update { state ->
+                state.copy(
                     currentScrambledWord = scrambledWord,
                     hiddenWord = hideWord(currentWord, setOf()),
-                    currentWordCount = currentState.currentWordCount.inc(),
-                    score = updatedScore
+                    currentWordCount = state.currentWordCount.inc(),
+                    usedLetters = setOf(),
+                    failedAttempts = 0,
+                    remainingAttempts = state.maxAttempts,
+                    isRepeatedLetter = false,
+                    isGuessedWordWrong = false,
+                    isWordOver = false
                 )
             }
         }
@@ -151,7 +204,7 @@ class GameViewModel : ViewModel() {
         // Continue picking up a new random word until you get one that hasn't been used before
         val words: Set<String>
 
-        if(category == Category.ANIMALES) {
+        if (category == Category.ANIMALES) {
             words = animalWords
         } else if (category == Category.INFORMATICA) {
             words = computerWords
@@ -170,18 +223,35 @@ class GameViewModel : ViewModel() {
         return shuffleCurrentWord(currentWord)
     }
 
-    private fun hideWord(word: String, usedLetters: Set<Char>) : String {
-
+    private fun hideWord(word: String, usedLetters: Set<Char>): String {
         var hiddenWord = ""
 
         for (letter in word) {
             if (usedLetters.contains(letter)) {
-                hiddenWord += letter + ""
+                hiddenWord += letter + " "
             } else {
                 hiddenWord += "_ "
             }
         }
 
         return hiddenWord.trim()
+    }
+
+    private fun finishWord(guessed: Boolean) {
+        val currentState = _uiState.value
+        var updatedScore = currentState.score
+
+        if (guessed) {
+            updatedScore += SCORE_INCREASE + (currentState.remainingAttempts * BONUS_PER_REMAINING_ATTEMPT)
+        }
+
+        val wordResult = WordResult(currentWord, guessed)
+
+        _uiState.update { state ->
+            state.copy(
+                score = updatedScore,
+                playedWords = state.playedWords + wordResult
+            )
+        }
     }
 }

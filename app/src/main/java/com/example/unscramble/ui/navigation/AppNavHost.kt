@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.unscramble.ui.screens.GameScreen
 
 @Composable
 fun AppNavHost() {
@@ -25,11 +26,7 @@ fun AppNavHost() {
         }
 
         composable(route = AppRoutes.Juego.name) {
-            Button(onClick = {
-                navController.navigate(AppRoutes.Resultado.name)
-            }) {
-                Text("Ir a Resultado")
-            }
+            GameScreen()
         }
 
         composable(route = AppRoutes.Resultado.name) {

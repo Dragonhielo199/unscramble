@@ -79,12 +79,21 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
             style = typography.titleLarge,
         )
         GameLayout(
-            onUserGuessChanged = { gameViewModel.updateUserGuess(it) },
+            hiddenWord = gameUiState.hiddenWord,
             wordCount = gameUiState.currentWordCount,
+            totalWords = gameUiState.currentWordCount,
+            remainingAttempts = gameUiState.remainingAttempts,
+            maxAttempts = gameUiState.maxAttempts,
+            usedLetters = gameUiState.usedLetters,
+            isWordOver = gameUiState.isWordOver,
             userGuess = gameViewModel.userGuess,
+            isGuessWrong = gameUiState.isRepeatedLetter,
             onKeyboardDone = { gameViewModel.checkUserGuess() },
-            currentScrambledWord = gameUiState.currentScrambledWord,
-            isGuessWrong = gameUiState.isGuessedWordWrong,
+            onUserGuessChanged = {
+                if (it.length <= 1) {
+                    gameViewModel.updateUserGuess(it)
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
@@ -100,20 +109,22 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
 
             Button(
                 modifier = Modifier.fillMaxWidth(),
+                enabled = !gameUiState.isWordOver && gameViewModel.userGuess.isNotEmpty(),
                 onClick = { gameViewModel.checkUserGuess() }
             ) {
                 Text(
-                    text = stringResource(R.string.submit),
-                    fontSize = 16.sp
+                    text = stringResource(R.string.try_letter),
+                    style = typography.bodyLarge
                 )
             }
 
             OutlinedButton(
                 onClick = { gameViewModel.skipWord() },
+                enabled = gameUiState.isWordOver && !gameUiState.isGameOver,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.skip),
+                    text = stringResource(R.string.next_word),
                     fontSize = 16.sp
                 )
             }
@@ -146,8 +157,13 @@ fun GameStatus(score: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun GameLayout(
-    currentScrambledWord: String,
+    hiddenWord: String,
     wordCount: Int,
+    totalWords: Int,
+    remainingAttempts: Int,
+    maxAttempts: Int,
+    usedLetters: Set<Char>,
+    isWordOver: Boolean,
     isGuessWrong: Boolean,
     userGuess: String,
     onUserGuessChanged: (String) -> Unit,
@@ -171,22 +187,40 @@ fun GameLayout(
                     .background(colorScheme.surfaceTint)
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .align(alignment = Alignment.End),
-                text = stringResource(R.string.word_count, wordCount),
+                text = stringResource(R.string.word_progress, wordCount, totalWords),
                 style = typography.titleMedium,
                 color = colorScheme.onPrimary
             )
             Text(
-                text = currentScrambledWord,
+                text = hiddenWord,
                 style = typography.displayMedium
             )
             Text(
-                text = stringResource(R.string.instructions),
-                textAlign = TextAlign.Center,
+                text = stringResource(R.string.remaining_attempts, remainingAttempts, maxAttempts),
                 style = typography.titleMedium
             )
+            Text(
+                text = stringResource(R.string.used_letters, usedLetters.toString()),
+                style = typography.bodyLarge
+            )
+            if (isWordOver) {
+                if (remainingAttempts > 0) {
+                    Text(
+                        text = stringResource(R.string.word_guessed),
+                        style = typography.titleMedium
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.word_not_guessed),
+                        style = typography.titleMedium,
+                        color = colorScheme.error
+                    )
+                }
+            }
             OutlinedTextField(
                 value = userGuess,
                 singleLine = true,
+                enabled = !isWordOver,
                 shape = shapes.large,
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
@@ -197,9 +231,9 @@ fun GameLayout(
                 onValueChange = onUserGuessChanged,
                 label = {
                     if (isGuessWrong) {
-                        Text(stringResource(R.string.wrong_guess))
+                        Text(stringResource(R.string.repeated_letter))
                     } else {
-                        Text(stringResource(R.string.enter_your_word))
+                        Text(stringResource(R.string.enter_letter))
                     }
                 },
                 isError = isGuessWrong,

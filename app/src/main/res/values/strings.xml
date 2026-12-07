@@ -15,16 +15,19 @@
   -->
 
 <resources>
-    <string name="app_name">Unscramble</string>
-    <string name="instructions">Unscramble the word using all the letters.</string>
-    <string name="skip">Skip</string>
-    <string name="submit">Submit</string>
-    <string name="score">Score: %d</string>
-    <string name="word_count">%d/10</string>
-    <string name="enter_your_word">Enter your word</string>
-    <string name="congratulations">Congratulations!</string>
-    <string name="you_scored">"You scored: %d"</string>
-    <string name="exit">Exit</string>
-    <string name="play_again">Play Again</string>
-    <string name="wrong_guess">Wrong Guess!</string>
+    <string name="app_name">El Ahorcado</string>
+    <string name="try_letter">Probar letra</string>
+    <string name="next_word">Continuar</string>
+    <string name="word_progress">Palabra %1$d de %2$d</string>
+    <string name="remaining_attempts">Intentos restantes: %1$d/%2$d</string>
+    <string name="used_letters">Letras utilizadas: %1$s</string>
+    <string name="word_guessed">¡Palabra acertada!</string>
+    <string name="word_not_guessed">Palabra no acertada</string>
+    <string name="repeated_letter">Letra ya utilizada</string>
+    <string name="enter_letter">Introduce una letra</string>
+    <string name="score">Puntuación: %d</string>
+    <string name="congratulations">¡Enhorabuena!</string>
+    <string name="you_scored">Has conseguido %d puntos</string>
+    <string name="exit">Salir</string>
+    <string name="play_again">Volver a jugar</string>
 </resources>
