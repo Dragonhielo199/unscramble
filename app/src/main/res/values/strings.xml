@@ -30,4 +30,7 @@
     <string name="you_scored">Has conseguido %d puntos</string>
     <string name="exit">Salir</string>
     <string name="play_again">Volver a jugar</string>
+    <string name="player_name">Nombre del jugador</string>
+    <string name="empty_player_name">Introduce un nombre</string>
+    <string name="play">Jugar</string>
 </resources>
