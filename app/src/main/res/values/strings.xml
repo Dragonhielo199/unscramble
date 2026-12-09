@@ -33,4 +33,12 @@
     <string name="player_name">Nombre del jugador</string>
     <string name="empty_player_name">Introduce un nombre</string>
     <string name="play">Jugar</string>
+    <string name="select_category">Selecciona una categoría</string>
+    <string name="animals">Animales</string>
+    <string name="computer_science">Informática</string>
+    <string name="sports">Deportes</string>
+    <string name="select_difficulty">Dificultad</string>
+    <string name="easy">Fácil</string>
+    <string name="normal">Normal</string>
+    <string name="hard">Difícil</string>
 </resources>

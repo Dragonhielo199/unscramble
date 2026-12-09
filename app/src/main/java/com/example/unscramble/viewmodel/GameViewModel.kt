@@ -24,6 +24,7 @@ import com.example.unscramble.data.BONUS_PER_REMAINING_ATTEMPT
 import com.example.unscramble.data.MAX_NO_OF_WORDS
 import com.example.unscramble.data.SCORE_INCREASE
 import com.example.unscramble.data.model.Category
+import com.example.unscramble.data.model.Difficulty
 import com.example.unscramble.data.model.WordResult
 import com.example.unscramble.data.words.animalWords
 import com.example.unscramble.data.words.computerWords
@@ -56,14 +57,19 @@ class GameViewModel : ViewModel() {
     /*
      * Re-initializes the game data to restart the game.
      */
-    fun resetGame() {
+    fun resetGame(
+        playerName: String = _uiState.value.playerName,
+        category: Category = _uiState.value.category,
+        difficulty: Difficulty = _uiState.value.difficulty
+    ) {
         usedWords.clear()
 
-        val category = Category.ANIMALES
         val scrambledWords = pickRandomWordAndShuffle(category)
 
         _uiState.value = GameUiState(
+            playerName = playerName,
             category = category,
+            difficulty = difficulty,
             currentScrambledWord = scrambledWords,
             hiddenWord = hideWord(currentWord, setOf())
         )
