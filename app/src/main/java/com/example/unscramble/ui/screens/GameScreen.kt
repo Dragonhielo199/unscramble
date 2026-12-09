@@ -81,7 +81,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
         GameLayout(
             hiddenWord = gameUiState.hiddenWord,
             wordCount = gameUiState.currentWordCount,
-            totalWords = gameUiState.currentWordCount,
+            totalWords = gameUiState.totalWords,
             remainingAttempts = gameUiState.remainingAttempts,
             maxAttempts = gameUiState.maxAttempts,
             usedLetters = gameUiState.usedLetters,
