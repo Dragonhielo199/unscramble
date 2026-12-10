@@ -16,12 +16,14 @@
 package com.example.unscramble.ui.screens
 
 import android.app.Activity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +34,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
@@ -48,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.unscramble.R
+import com.example.unscramble.data.model.Category
 import com.example.unscramble.viewmodel.GameViewModel
 import com.example.unscramble.ui.theme.UnscrambleTheme
 
@@ -63,6 +68,11 @@ import com.example.unscramble.ui.theme.UnscrambleTheme
 fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
     val gameUiState by gameViewModel.uiState.collectAsState()
     val mediumPadding = dimensionResource(R.dimen.padding_medium)
+    val categoryName = when (gameUiState.category) {
+        Category.ANIMALES -> stringResource(R.string.animals)
+        Category.INFORMATICA -> stringResource(R.string.computer_science)
+        Category.DEPORTES -> stringResource(R.string.sports)
+    }
 
     Column(
         modifier = Modifier
@@ -78,6 +88,14 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
             text = stringResource(R.string.app_name),
             style = typography.titleLarge,
         )
+        Text(
+            text = stringResource(R.string.current_player, gameUiState.playerName),
+            style = typography.titleMedium
+        )
+        Text(
+            text = stringResource(R.string.current_category, categoryName),
+            style = typography.bodyLarge
+        )
         GameLayout(
             hiddenWord = gameUiState.hiddenWord,
             wordCount = gameUiState.currentWordCount,
@@ -88,9 +106,10 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
             isWordOver = gameUiState.isWordOver,
             userGuess = gameViewModel.userGuess,
             isGuessWrong = gameUiState.isRepeatedLetter,
+            failedAttempts = gameUiState.failedAttempts,
             onKeyboardDone = { gameViewModel.checkUserGuess() },
             onUserGuessChanged = {
-                if (it.length <= 1) {
+                if (it.length <= 1 && (it.isEmpty() || it[0].isLetter())) {
                     gameViewModel.updateUserGuess(it)
                 }
             },
@@ -168,7 +187,8 @@ fun GameLayout(
     userGuess: String,
     onUserGuessChanged: (String) -> Unit,
     onKeyboardDone: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    failedAttempts: Int
 ) {
     val mediumPadding = dimensionResource(R.dimen.padding_medium)
 
@@ -191,6 +211,7 @@ fun GameLayout(
                 style = typography.titleMedium,
                 color = colorScheme.onPrimary
             )
+            HangmanImage(failedAttempts = failedAttempts, maxAttempts = maxAttempts)
             Text(
                 text = hiddenWord,
                 style = typography.displayMedium
@@ -198,6 +219,11 @@ fun GameLayout(
             Text(
                 text = stringResource(R.string.remaining_attempts, remainingAttempts, maxAttempts),
                 style = typography.titleMedium
+            )
+            LinearProgressIndicator(
+                progress = {remainingAttempts.toFloat() / maxAttempts},
+                modifier = Modifier.fillMaxWidth(),
+                drawStopIndicator = {}
             )
             Text(
                 text = stringResource(R.string.used_letters, usedLetters.toString()),
@@ -246,6 +272,32 @@ fun GameLayout(
             )
         }
     }
+}
+
+@Composable
+fun HangmanImage(failedAttempts: Int, maxAttempts: Int) {
+    val imageIndex = when (maxAttempts) {
+        4 -> listOf(0, 2, 4, 6, 8)[failedAttempts]
+        6 -> listOf(0, 1, 2, 3, 4, 6, 8)[failedAttempts]
+        else -> failedAttempts
+    }
+    val imageResource = when (imageIndex) {
+        0 -> R.drawable.hangman_0
+        1 -> R.drawable.hangman_1
+        2 -> R.drawable.hangman_2
+        3 -> R.drawable.hangman_3
+        4 -> R.drawable.hangman_4
+        5 -> R.drawable.hangman_5
+        6 -> R.drawable.hangman_6
+        7 -> R.drawable.hangman_7
+        else -> R.drawable.hangman_8
+    }
+
+    Image(
+        painter = painterResource(imageResource),
+        contentDescription = null,
+        modifier = Modifier.size(150.dp)
+    )
 }
 
 /*

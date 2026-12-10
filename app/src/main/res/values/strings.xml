@@ -41,4 +41,6 @@
     <string name="easy">Fácil</string>
     <string name="normal">Normal</string>
     <string name="hard">Difícil</string>
+    <string name="current_player">Jugador: %1$s</string>
+    <string name="current_category">Categoría: %1$s</string>
 </resources>

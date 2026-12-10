@@ -41,5 +41,4 @@ data class GameUiState(
     val isWordOver: Boolean = false,
     val playedWords: List<WordResult> = listOf(),
     val isGuessedWordWrong: Boolean = false,
-    val currentScrambledWord: String = "",
 )

@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.unscramble.data.BONUS_PER_REMAINING_ATTEMPT
-import com.example.unscramble.data.MAX_NO_OF_WORDS
 import com.example.unscramble.data.SCORE_INCREASE
 import com.example.unscramble.data.model.Category
 import com.example.unscramble.data.model.Difficulty
@@ -64,13 +63,12 @@ class GameViewModel : ViewModel() {
     ) {
         usedWords.clear()
 
-        val scrambledWords = pickRandomWordAndShuffle(category)
+        pickRandomWord(category)
 
         _uiState.value = GameUiState(
             playerName = playerName,
             category = category,
             difficulty = difficulty,
-            currentScrambledWord = scrambledWords,
             hiddenWord = hideWord(currentWord, setOf())
         )
 
@@ -178,11 +176,10 @@ class GameViewModel : ViewModel() {
             }
         } else {
             val category = currentState.category
-            val scrambledWord = pickRandomWordAndShuffle(category)
+            pickRandomWord(category)
 
             _uiState.update { state ->
                 state.copy(
-                    currentScrambledWord = scrambledWord,
                     hiddenWord = hideWord(currentWord, setOf()),
                     currentWordCount = state.currentWordCount.inc(),
                     usedLetters = setOf(),
@@ -196,17 +193,7 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    private fun shuffleCurrentWord(word: String): String {
-        val tempWord = word.toCharArray()
-        // Scramble the word
-        tempWord.shuffle()
-        while (String(tempWord) == word) {
-            tempWord.shuffle()
-        }
-        return String(tempWord)
-    }
-
-    private fun pickRandomWordAndShuffle(category: Category): String {
+    private fun pickRandomWord(category: Category) {
         // Continue picking up a new random word until you get one that hasn't been used before
         val words: Set<String>
 
@@ -225,8 +212,6 @@ class GameViewModel : ViewModel() {
         }
 
         usedWords.add(currentWord)
-
-        return shuffleCurrentWord(currentWord)
     }
 
     private fun hideWord(word: String, usedLetters: Set<Char>): String {
