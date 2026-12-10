@@ -151,6 +151,48 @@ class GameViewModel : ViewModel() {
         updateUserGuess("")
     }
 
+    fun useHint() {
+        val currentState = _uiState.value
+
+        if (currentState.isWordOver || currentState.isGameOver || currentState.remainingAttempts <= 0) { return }
+
+        val availableLetters = mutableSetOf<Char>()
+
+        for (letter in currentWord.lowercase()) {
+            if (!currentState.usedLetters.contains(letter)) { availableLetters.add(letter) }
+        }
+
+        if (availableLetters.isEmpty()) { return }
+
+        val letter = availableLetters.random()
+        val updatedLetters = currentState.usedLetters + letter
+        val remainingAttempts = currentState.remainingAttempts - 1
+        val failedAttempts = currentState.failedAttempts + 1
+
+        var hiddenWord = hideWord(currentWord.lowercase(), updatedLetters)
+
+        val guessed = !hiddenWord.contains('_')
+        val isWordOver = guessed || remainingAttempts == 0
+
+        if (!guessed && remainingAttempts == 0) { hiddenWord = currentWord }
+
+        _uiState.update { state ->
+            state.copy(
+                usedLetters = updatedLetters,
+                remainingAttempts = remainingAttempts,
+                failedAttempts = failedAttempts,
+                hiddenWord = hiddenWord,
+                isWordOver = isWordOver,
+                isRepeatedLetter = false,
+                isGuessedWordWrong = false
+            )
+        }
+
+        if (isWordOver) {finishWord(guessed && remainingAttempts > 0) }
+
+        updateUserGuess("")
+    }
+
     /*
      * Skip to next word
      */

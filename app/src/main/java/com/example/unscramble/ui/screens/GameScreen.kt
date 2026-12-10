@@ -107,6 +107,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
             userGuess = gameViewModel.userGuess,
             isGuessWrong = gameUiState.isRepeatedLetter,
             failedAttempts = gameUiState.failedAttempts,
+            isWordGuessed = gameUiState.playedWords.lastOrNull()?.guessed == true,
             onKeyboardDone = { gameViewModel.checkUserGuess() },
             onUserGuessChanged = {
                 if (it.length <= 1 && (it.isEmpty() || it[0].isLetter())) {
@@ -125,7 +126,6 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
             verticalArrangement = Arrangement.spacedBy(mediumPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !gameUiState.isWordOver && gameViewModel.userGuess.isNotEmpty(),
@@ -136,7 +136,16 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
                     style = typography.bodyLarge
                 )
             }
-
+            Button(
+                onClick = { gameViewModel.useHint()},
+                enabled = !gameUiState.isWordOver && !gameUiState.isGameOver && gameUiState.remainingAttempts > 0,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.hint),
+                    fontSize = 16.sp
+                )
+            }
             OutlinedButton(
                 onClick = { gameViewModel.skipWord() },
                 enabled = gameUiState.isWordOver && !gameUiState.isGameOver,
@@ -188,7 +197,8 @@ fun GameLayout(
     onUserGuessChanged: (String) -> Unit,
     onKeyboardDone: () -> Unit,
     modifier: Modifier = Modifier,
-    failedAttempts: Int
+    failedAttempts: Int,
+    isWordGuessed: Boolean,
 ) {
     val mediumPadding = dimensionResource(R.dimen.padding_medium)
 
@@ -230,7 +240,7 @@ fun GameLayout(
                 style = typography.bodyLarge
             )
             if (isWordOver) {
-                if (remainingAttempts > 0) {
+                if (isWordGuessed) {
                     Text(
                         text = stringResource(R.string.word_guessed),
                         style = typography.titleMedium
