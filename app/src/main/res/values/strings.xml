@@ -44,4 +44,8 @@
     <string name="current_player">Jugador: %1$s</string>
     <string name="current_category">Categoría: %1$s</string>
     <string name="hint">Pista</string>
+    <string name="abandon">Abandonar</string>
+    <string name="abandon_game">Abandonar partida</string>
+    <string name="abandon_message">¿Seguro que quieres abandonar la partida? Perderás tu progreso.</string>
+    <string name="cancel">Cancelar</string>
 </resources>

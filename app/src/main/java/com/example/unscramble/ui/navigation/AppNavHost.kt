@@ -40,7 +40,10 @@ fun AppNavHost() {
                     gameViewModel.resetGame(playerName, category, difficulty)
                 }
             }
-            GameScreen(gameViewModel = gameViewModel)
+            GameScreen(
+                gameViewModel = gameViewModel,
+                onAbandon = {navController.popBackStack()}
+            )
         }
 
         composable(route = AppRoutes.Resultado.name) {

@@ -34,18 +34,24 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,8 +70,9 @@ import com.example.unscramble.data.model.Category
 import com.example.unscramble.viewmodel.GameViewModel
 import com.example.unscramble.ui.theme.UnscrambleTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
+fun GameScreen(gameViewModel: GameViewModel = viewModel(), onAbandon: () -> Unit) {
     val gameUiState by gameViewModel.uiState.collectAsState()
     val mediumPadding = dimensionResource(R.dimen.padding_medium)
     val categoryName = when (gameUiState.category) {
@@ -73,99 +80,125 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
         Category.INFORMATICA -> stringResource(R.string.computer_science)
         Category.DEPORTES -> stringResource(R.string.sports)
     }
+    var showAbandonDialog by rememberSaveable() { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .safeDrawingPadding()
-            .padding(mediumPadding),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Text(
-            text = stringResource(R.string.app_name),
-            style = typography.titleLarge,
-        )
-        Text(
-            text = stringResource(R.string.current_player, gameUiState.playerName),
-            style = typography.titleMedium
-        )
-        Text(
-            text = stringResource(R.string.current_category, categoryName),
-            style = typography.bodyLarge
-        )
-        GameLayout(
-            hiddenWord = gameUiState.hiddenWord,
-            wordCount = gameUiState.currentWordCount,
-            totalWords = gameUiState.totalWords,
-            remainingAttempts = gameUiState.remainingAttempts,
-            maxAttempts = gameUiState.maxAttempts,
-            usedLetters = gameUiState.usedLetters,
-            isWordOver = gameUiState.isWordOver,
-            userGuess = gameViewModel.userGuess,
-            isGuessWrong = gameUiState.isRepeatedLetter,
-            failedAttempts = gameUiState.failedAttempts,
-            isWordGuessed = gameUiState.playedWords.lastOrNull()?.guessed == true,
-            onKeyboardDone = { gameViewModel.checkUserGuess() },
-            onUserGuessChanged = {
-                if (it.length <= 1 && (it.isEmpty() || it[0].isLetter())) {
-                    gameViewModel.updateUserGuess(it)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {Text(stringResource(R.string.app_name))},
+                actions = {
+                    TextButton(onClick = {showAbandonDialog = true}) {
+                        Text(stringResource(R.string.abandon))
+                    }
                 }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(mediumPadding)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(mediumPadding),
-            verticalArrangement = Arrangement.spacedBy(mediumPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !gameUiState.isWordOver && gameViewModel.userGuess.isNotEmpty(),
-                onClick = { gameViewModel.checkUserGuess() }
-            ) {
-                Text(
-                    text = stringResource(R.string.try_letter),
-                    style = typography.bodyLarge
-                )
-            }
-            Button(
-                onClick = { gameViewModel.useHint()},
-                enabled = !gameUiState.isWordOver && !gameUiState.isGameOver && gameUiState.remainingAttempts > 0,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.hint),
-                    fontSize = 16.sp
-                )
-            }
-            OutlinedButton(
-                onClick = { gameViewModel.skipWord() },
-                enabled = gameUiState.isWordOver && !gameUiState.isGameOver,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.next_word),
-                    fontSize = 16.sp
-                )
-            }
-        }
-
-        GameStatus(score = gameUiState.score, modifier = Modifier.padding(20.dp))
-
-        if (gameUiState.isGameOver) {
-            FinalScoreDialog(
-                score = gameUiState.score,
-                onPlayAgain = { gameViewModel.resetGame() }
             )
         }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(mediumPadding),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            Text(
+                text = stringResource(R.string.app_name),
+                style = typography.titleLarge,
+            )
+            Text(
+                text = stringResource(R.string.current_player, gameUiState.playerName),
+                style = typography.titleMedium
+            )
+            Text(
+                text = stringResource(R.string.current_category, categoryName),
+                style = typography.bodyLarge
+            )
+            GameLayout(
+                hiddenWord = gameUiState.hiddenWord,
+                wordCount = gameUiState.currentWordCount,
+                totalWords = gameUiState.totalWords,
+                remainingAttempts = gameUiState.remainingAttempts,
+                maxAttempts = gameUiState.maxAttempts,
+                usedLetters = gameUiState.usedLetters,
+                isWordOver = gameUiState.isWordOver,
+                userGuess = gameViewModel.userGuess,
+                isGuessWrong = gameUiState.isRepeatedLetter,
+                failedAttempts = gameUiState.failedAttempts,
+                isWordGuessed = gameUiState.playedWords.lastOrNull()?.guessed == true,
+                onKeyboardDone = { gameViewModel.checkUserGuess() },
+                onUserGuessChanged = {
+                    if (it.length <= 1 && (it.isEmpty() || it[0].isLetter())) {
+                        gameViewModel.updateUserGuess(it)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(mediumPadding)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(mediumPadding),
+                verticalArrangement = Arrangement.spacedBy(mediumPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !gameUiState.isWordOver && gameViewModel.userGuess.isNotEmpty(),
+                    onClick = { gameViewModel.checkUserGuess() }
+                ) {
+                    Text(
+                        text = stringResource(R.string.try_letter),
+                        style = typography.bodyLarge
+                    )
+                }
+                Button(
+                    onClick = { gameViewModel.useHint()},
+                    enabled = !gameUiState.isWordOver && !gameUiState.isGameOver && gameUiState.remainingAttempts > 0,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.hint),
+                        fontSize = 16.sp
+                    )
+                }
+                OutlinedButton(
+                    onClick = { gameViewModel.skipWord() },
+                    enabled = gameUiState.isWordOver && !gameUiState.isGameOver,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.next_word),
+                        fontSize = 16.sp
+                    )
+                }
+            }
+
+            GameStatus(score = gameUiState.score, modifier = Modifier.padding(20.dp))
+
+            if (gameUiState.isGameOver) {
+                FinalScoreDialog(
+                    score = gameUiState.score,
+                    onPlayAgain = { gameViewModel.resetGame() }
+                )
+            }
+        }
+    }
+
+
+    if (showAbandonDialog) {
+        AbandonGameDialog(
+            onConfirm = {
+                showAbandonDialog = false
+                onAbandon()
+            },
+            onCancel = {
+                showAbandonDialog = false
+            }
+        )
     }
 }
 
@@ -314,6 +347,28 @@ fun HangmanImage(failedAttempts: Int, maxAttempts: Int) {
  * Creates and shows an AlertDialog with final score.
  */
 @Composable
+private fun AbandonGameDialog(
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = {Text(stringResource(R.string.abandon_game))},
+        text = {Text(stringResource(R.string.abandon_message))},
+        dismissButton = {
+            TextButton(onClick = onCancel) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.abandon))
+            }
+        }
+    )
+}
+
+@Composable
 private fun FinalScoreDialog(
     score: Int,
     onPlayAgain: () -> Unit,
@@ -351,6 +406,6 @@ private fun FinalScoreDialog(
 @Composable
 fun GameScreenPreview() {
     UnscrambleTheme {
-        GameScreen()
+        GameScreen(onAbandon = {})
     }
 }
