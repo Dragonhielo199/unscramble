@@ -47,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,8 +73,20 @@ import com.example.unscramble.ui.theme.UnscrambleTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel(), onAbandon: () -> Unit) {
+fun GameScreen(
+    gameViewModel: GameViewModel = viewModel(),
+    onAbandon: () -> Unit,
+    onGameFinished: (String, Int) -> Unit = {_,_ -> }
+) {
     val gameUiState by gameViewModel.uiState.collectAsState()
+    LaunchedEffect(gameUiState.isGameOver) {
+        if (gameUiState.isGameOver) {
+            onGameFinished(
+                gameUiState.playerName,
+                gameUiState.score
+            )
+        }
+    }
     val mediumPadding = dimensionResource(R.dimen.padding_medium)
     val categoryName = when (gameUiState.category) {
         Category.ANIMALES -> stringResource(R.string.animals)
@@ -178,16 +191,8 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), onAbandon: () -> Unit
             }
 
             GameStatus(score = gameUiState.score, modifier = Modifier.padding(20.dp))
-
-            if (gameUiState.isGameOver) {
-                FinalScoreDialog(
-                    score = gameUiState.score,
-                    onPlayAgain = { gameViewModel.resetGame() }
-                )
-            }
         }
     }
-
 
     if (showAbandonDialog) {
         AbandonGameDialog(

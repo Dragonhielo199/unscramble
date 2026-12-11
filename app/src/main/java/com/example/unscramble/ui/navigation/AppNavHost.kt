@@ -12,20 +12,31 @@ import com.example.unscramble.data.model.Category
 import com.example.unscramble.data.model.Difficulty
 import com.example.unscramble.ui.screens.GameScreen
 import com.example.unscramble.ui.screens.HomeScreen
+import com.example.unscramble.ui.screens.ResultScreen
 import com.example.unscramble.viewmodel.GameViewModel
 
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    val gameViewModel: GameViewModel = viewModel()
 
     NavHost(
         navController = navController,
         startDestination = AppRoutes.Inicio.name
     ) {
         composable(route = AppRoutes.Inicio.name) {
-            HomeScreen (
+            HomeScreen(
                 onPlayClick = { playerName, category, difficulty ->
-                    navController.navigate("juego/$playerName/${category.name}/${difficulty.name}")
+
+                    gameViewModel.resetGame(
+                        playerName,
+                        category,
+                        difficulty
+                    )
+
+                    navController.navigate(
+                        "juego/$playerName/${category.name}/${difficulty.name}"
+                    )
                 }
             )
         }
@@ -34,24 +45,30 @@ fun AppNavHost() {
             val playerName = backStackEntry.arguments?.getString("jugador") ?: ""
             val category = Category.valueOf(backStackEntry.arguments?.getString("categoria") ?: "ANIMALES")
             val difficulty = Difficulty.valueOf(backStackEntry.arguments?.getString("dificultad") ?: "NORMAL")
-            val gameViewModel: GameViewModel = viewModel()
-            LaunchedEffect(playerName, category, difficulty) {
-                if (gameViewModel.uiState.value.playerName.isEmpty()) {
-                    gameViewModel.resetGame(playerName, category, difficulty)
-                }
-            }
             GameScreen(
                 gameViewModel = gameViewModel,
-                onAbandon = {navController.popBackStack()}
+                onAbandon = { navController.popBackStack() },
+                onGameFinished = { playerName, score ->
+                    navController.navigate(
+                        "resultado/$playerName/$score"
+                    ) {
+                        popUpTo(AppRoutes.Inicio.name) { inclusive = false }
+                    }
+                }
             )
         }
 
-        composable(route = AppRoutes.Resultado.name) {
-            Button(onClick = {
-                navController.navigate(AppRoutes.Ajustes.name)
-            }) {
-                Text("Ir a Ajustes")
-            }
+        composable(route = "resultado/{jugador}/{puntuacion}") { backStackEntry ->
+            val playerName = backStackEntry.arguments?.getString("jugador") ?: ""
+            val score = backStackEntry.arguments?.getString("puntuacion")?.toInt() ?: 0
+            ResultScreen(
+                gameViewModel = gameViewModel,
+                playerName = playerName,
+                score = score,
+                onPlayAgain = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(route = AppRoutes.Ajustes.name) {

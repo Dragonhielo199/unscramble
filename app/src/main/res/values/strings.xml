@@ -48,4 +48,10 @@
     <string name="abandon_game">Abandonar partida</string>
     <string name="abandon_message">¿Seguro que quieres abandonar la partida? Perderás tu progreso.</string>
     <string name="cancel">Cancelar</string>
+    <string name="result">Resultado</string>
+    <string name="played_words">Palabras jugadas</string>
+    <string name="guessed">Acertada</string>
+    <string name="not_guessed">Fallada</string>
+    <string name="share_score">Compartir puntuación</string>
+    <string name="share_message">%1$s ha conseguido %2$d puntos en El Ahorcado.</string>
 </resources>
