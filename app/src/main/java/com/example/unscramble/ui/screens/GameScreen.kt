@@ -76,7 +76,9 @@ import com.example.unscramble.ui.theme.UnscrambleTheme
 fun GameScreen(
     gameViewModel: GameViewModel = viewModel(),
     onAbandon: () -> Unit,
-    onGameFinished: (String, Int) -> Unit = {_,_ -> }
+    onGameFinished: (String, Int) -> Unit = {_,_ -> },
+    hintsEnabled: Boolean = true,
+    showCategory: Boolean = true
 ) {
     val gameUiState by gameViewModel.uiState.collectAsState()
     LaunchedEffect(gameUiState.isGameOver) {
@@ -124,10 +126,12 @@ fun GameScreen(
                 text = stringResource(R.string.current_player, gameUiState.playerName),
                 style = typography.titleMedium
             )
-            Text(
-                text = stringResource(R.string.current_category, categoryName),
-                style = typography.bodyLarge
-            )
+            if (showCategory) {
+                Text(
+                    text = stringResource(R.string.current_category, categoryName),
+                    style = typography.bodyLarge
+                )
+            }
             GameLayout(
                 hiddenWord = gameUiState.hiddenWord,
                 wordCount = gameUiState.currentWordCount,
@@ -168,15 +172,17 @@ fun GameScreen(
                         style = typography.bodyLarge
                     )
                 }
-                Button(
-                    onClick = { gameViewModel.useHint()},
-                    enabled = !gameUiState.isWordOver && !gameUiState.isGameOver && gameUiState.remainingAttempts > 0,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(R.string.hint),
-                        fontSize = 16.sp
-                    )
+                if (hintsEnabled) {
+                    Button(
+                        onClick = { gameViewModel.useHint() },
+                        enabled = !gameUiState.isWordOver && !gameUiState.isGameOver && gameUiState.remainingAttempts > 0,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hint),
+                            fontSize = 16.sp
+                        )
+                    }
                 }
                 OutlinedButton(
                     onClick = { gameViewModel.skipWord() },

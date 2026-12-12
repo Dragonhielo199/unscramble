@@ -59,7 +59,8 @@ class GameViewModel : ViewModel() {
     fun resetGame(
         playerName: String = _uiState.value.playerName,
         category: Category = _uiState.value.category,
-        difficulty: Difficulty = _uiState.value.difficulty
+        difficulty: Difficulty = _uiState.value.difficulty,
+        totalWords: Int = _uiState.value.totalWords
     ) {
         usedWords.clear()
 
@@ -69,6 +70,7 @@ class GameViewModel : ViewModel() {
             playerName = playerName,
             category = category,
             difficulty = difficulty,
+            totalWords = totalWords,
             hiddenWord = hideWord(currentWord, setOf())
         )
 

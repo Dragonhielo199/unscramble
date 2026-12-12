@@ -4,6 +4,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,12 +15,15 @@ import com.example.unscramble.data.model.Difficulty
 import com.example.unscramble.ui.screens.GameScreen
 import com.example.unscramble.ui.screens.HomeScreen
 import com.example.unscramble.ui.screens.ResultScreen
+import com.example.unscramble.ui.screens.SettingsScreen
 import com.example.unscramble.viewmodel.GameViewModel
+import com.example.unscramble.viewmodel.SettingsViewModel
 
 @Composable
-fun AppNavHost() {
+fun AppNavHost(settingsViewModel: SettingsViewModel) {
     val navController = rememberNavController()
     val gameViewModel: GameViewModel = viewModel()
+    val settingsUiState by settingsViewModel.uiState.collectAsState()
 
     NavHost(
         navController = navController,
@@ -27,17 +32,17 @@ fun AppNavHost() {
         composable(route = AppRoutes.Inicio.name) {
             HomeScreen(
                 onPlayClick = { playerName, category, difficulty ->
-
                     gameViewModel.resetGame(
                         playerName,
                         category,
-                        difficulty
+                        difficulty,
+                        totalWords = settingsViewModel.uiState.value.totalWords
                     )
-
                     navController.navigate(
                         "juego/$playerName/${category.name}/${difficulty.name}"
                     )
-                }
+                },
+                onSettingsClick = { navController.navigate(AppRoutes.Ajustes.name) }
             )
         }
 
@@ -48,6 +53,8 @@ fun AppNavHost() {
             GameScreen(
                 gameViewModel = gameViewModel,
                 onAbandon = { navController.popBackStack() },
+                hintsEnabled = settingsUiState.hintsEnabled,
+                showCategory = settingsUiState.showCategory,
                 onGameFinished = { playerName, score ->
                     navController.navigate(
                         "resultado/$playerName/$score"
@@ -72,11 +79,7 @@ fun AppNavHost() {
         }
 
         composable(route = AppRoutes.Ajustes.name) {
-            Button(onClick = {
-                navController.navigate(AppRoutes.Inicio.name)
-            }) {
-                Text("Volver a Inicio")
-            }
+            SettingsScreen(settingsViewModel = settingsViewModel)
         }
     }
 }

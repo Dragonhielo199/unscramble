@@ -54,4 +54,9 @@
     <string name="not_guessed">Fallada</string>
     <string name="share_score">Compartir puntuación</string>
     <string name="share_message">%1$s ha conseguido %2$d puntos en El Ahorcado.</string>
+    <string name="settings">Ajustes</string>
+    <string name="dark_theme">Tema oscuro</string>
+    <string name="words_per_game">Palabras por partida</string>
+    <string name="enable_hints">Permitir pistas</string>
+    <string name="show_category">Mostrar categoría</string>
 </resources>

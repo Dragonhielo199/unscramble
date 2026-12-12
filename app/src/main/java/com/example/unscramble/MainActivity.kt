@@ -22,21 +22,28 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.unscramble.ui.screens.GameScreen
 import com.example.unscramble.ui.theme.UnscrambleTheme
 import com.example.unscramble.ui.navigation.AppNavHost
+import com.example.unscramble.viewmodel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            UnscrambleTheme {
+            val settingsViewModel: SettingsViewModel = viewModel()
+            val settingsUiState by settingsViewModel.uiState.collectAsState()
+
+            UnscrambleTheme(darkTheme = settingsUiState.darkTheme) {
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    AppNavHost()
+                    AppNavHost(settingsViewModel = settingsViewModel)
                 }
             }
         }

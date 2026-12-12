@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -36,7 +37,7 @@ import com.example.unscramble.ui.theme.UnscrambleTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit) {
+fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit, onSettingsClick: () -> Unit = {})  {
     var playerName by rememberSaveable { mutableStateOf("") }
     var isNameError by rememberSaveable { mutableStateOf(false) }
     var selectedCategory by rememberSaveable { mutableStateOf(Category.ANIMALES)}
@@ -161,6 +162,12 @@ fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit) {
                     )
                 }
             }
+        }
+        OutlinedButton(
+            onClick = onSettingsClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.settings))
         }
     }
 }
