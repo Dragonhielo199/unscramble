@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -20,14 +22,18 @@ import com.example.unscramble.viewmodel.GameViewModel
 import com.example.unscramble.viewmodel.SettingsViewModel
 
 @Composable
-fun AppNavHost(settingsViewModel: SettingsViewModel) {
-    val navController = rememberNavController()
+fun AppNavHost(
+    navController: NavHostController,
+    settingsViewModel: SettingsViewModel,
+    modifier: Modifier = Modifier
+) {
     val gameViewModel: GameViewModel = viewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsState()
 
     NavHost(
         navController = navController,
-        startDestination = AppRoutes.Inicio.name
+        startDestination = AppRoutes.Inicio.name,
+        modifier = modifier
     ) {
         composable(route = AppRoutes.Inicio.name) {
             HomeScreen(
@@ -42,7 +48,6 @@ fun AppNavHost(settingsViewModel: SettingsViewModel) {
                         "juego/$playerName/${category.name}/${difficulty.name}"
                     )
                 },
-                onSettingsClick = { navController.navigate(AppRoutes.Ajustes.name) }
             )
         }
 

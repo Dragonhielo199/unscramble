@@ -37,7 +37,7 @@ import com.example.unscramble.ui.theme.UnscrambleTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit, onSettingsClick: () -> Unit = {})  {
+fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit)  {
     var playerName by rememberSaveable { mutableStateOf("") }
     var isNameError by rememberSaveable { mutableStateOf(false) }
     var selectedCategory by rememberSaveable { mutableStateOf(Category.ANIMALES)}
@@ -162,12 +162,6 @@ fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit, onSettingsCl
                     )
                 }
             }
-        }
-        OutlinedButton(
-            onClick = onSettingsClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.settings))
         }
     }
 }
