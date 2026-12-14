@@ -23,6 +23,7 @@ fun AppNavHost(
     settingsViewModel: SettingsViewModel,
     modifier: Modifier = Modifier
 ) {
+    // Se comparte la misma instancia entre Juego y Resultado para conservar el historial de la partida
     val gameViewModel: GameViewModel = viewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsState()
 
@@ -34,6 +35,7 @@ fun AppNavHost(
         composable(route = AppRoutes.Inicio.name) {
             HomeScreen(
                 onPlayClick = { playerName, category, difficulty ->
+                    // El número de palabras se establece al iniciar la partida para evitar modificar su duración durante el juego
                     gameViewModel.resetGame(
                         playerName,
                         category,
@@ -41,7 +43,7 @@ fun AppNavHost(
                         totalWords = settingsViewModel.uiState.value.totalWords
                     )
                     navController.navigate(
-                        "juego/$playerName/${category.name}/${difficulty.name}"
+                         "juego/$playerName/${category.name}/${difficulty.name}"
                     )
                 },
             )
@@ -60,6 +62,7 @@ fun AppNavHost(
                     navController.navigate(
                         "resultado/$playerName/$score"
                     ) {
+                        // Impide volver a una partida finalizada desde Resultado
                         popUpTo(AppRoutes.Inicio.name) { inclusive = false }
                     }
                 }

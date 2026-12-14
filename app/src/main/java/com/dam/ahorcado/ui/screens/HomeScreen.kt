@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.dam.ahorcado.R
 import com.dam.ahorcado.data.model.Category
 import com.dam.ahorcado.data.model.Difficulty
-import com.dam.ahorcado.ui.theme.UnscrambleTheme
+import com.dam.ahorcado.ui.theme.AhorcadoTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,7 +168,7 @@ fun HomeScreen(onPlayClick: (String, Category, Difficulty) -> Unit)  {
 @Preview
 @Composable
 fun HomeScreenPreview() {
-    UnscrambleTheme {
+    AhorcadoTheme {
         HomeScreen(onPlayClick = { playerName, category, difficulty -> })
     }
 }

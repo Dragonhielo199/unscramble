@@ -25,7 +25,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.dam.ahorcado.R
-import com.dam.ahorcado.ui.theme.UnscrambleTheme
+import com.dam.ahorcado.ui.theme.AhorcadoTheme
 import com.dam.ahorcado.viewmodel.SettingsUiState
 import com.dam.ahorcado.viewmodel.SettingsViewModel
 
@@ -129,7 +129,7 @@ fun SettingsScreenContent(
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
-    UnscrambleTheme(darkTheme = true) {
+    AhorcadoTheme(darkTheme = true) {
         SettingsScreenContent(
             settingsUiState = SettingsUiState(darkTheme = true),
             onDarkThemeChanged = {},

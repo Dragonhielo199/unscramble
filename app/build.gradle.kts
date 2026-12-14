@@ -25,7 +25,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.unscramble"
+        applicationId = "com.dam.ahorcado"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

@@ -33,7 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.dam.ahorcado.ui.theme.UnscrambleTheme
+import com.dam.ahorcado.ui.theme.AhorcadoTheme
 import com.dam.ahorcado.ui.navigation.AppNavHost
 import com.dam.ahorcado.ui.navigation.AppRoutes
 import com.dam.ahorcado.viewmodel.SettingsViewModel
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
             val settingsViewModel: SettingsViewModel = viewModel()
             val settingsUiState by settingsViewModel.uiState.collectAsState()
 
-            UnscrambleTheme(darkTheme = settingsUiState.darkTheme) {
+            AhorcadoTheme(darkTheme = settingsUiState.darkTheme) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {

@@ -29,7 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.dam.ahorcado.viewmodel.GameViewModel
 import com.dam.ahorcado.R
 import com.dam.ahorcado.data.model.WordResult
-import com.dam.ahorcado.ui.theme.UnscrambleTheme
+import com.dam.ahorcado.ui.theme.AhorcadoTheme
 
 @Composable
 fun ResultScreen(
@@ -220,7 +220,7 @@ fun ShareScoreButton(
 @Preview(showBackground = true)
 @Composable
 fun ResultScreenPreview() {
-    UnscrambleTheme {
+    AhorcadoTheme {
         ResultScreenContent(
             playerName = "Jochi",
             score = 150,

@@ -20,9 +20,6 @@ import com.dam.ahorcado.data.model.Category
 import com.dam.ahorcado.data.model.Difficulty
 import com.dam.ahorcado.data.model.WordResult
 
-/**
- * Data class that represents the game UI state
- */
 data class GameUiState(
 
     val currentWordCount: Int = 1,

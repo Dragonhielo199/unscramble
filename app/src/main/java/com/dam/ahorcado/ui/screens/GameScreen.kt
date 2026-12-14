@@ -66,7 +66,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dam.ahorcado.R
 import com.dam.ahorcado.data.model.Category
 import com.dam.ahorcado.viewmodel.GameViewModel
-import com.dam.ahorcado.ui.theme.UnscrambleTheme
+import com.dam.ahorcado.ui.theme.AhorcadoTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,6 +78,7 @@ fun GameScreen(
     showCategory: Boolean = true
 ) {
     val gameUiState by gameViewModel.uiState.collectAsState()
+    // La navegación a Resultado se activa cuando cambia el estado de finalización de la partida
     LaunchedEffect(gameUiState.isGameOver) {
         if (gameUiState.isGameOver) {
             onGameFinished(
@@ -327,6 +328,7 @@ fun GameLayout(
 
 @Composable
 fun HangmanImage(failedAttempts: Int, maxAttempts: Int) {
+    // Adapta la progresión de las imágenes al número de intentos de cada dificultad
     val imageIndex = when (maxAttempts) {
         4 -> listOf(0, 2, 4, 6, 8)[failedAttempts]
         6 -> listOf(0, 1, 2, 3, 4, 6, 8)[failedAttempts]
@@ -351,9 +353,6 @@ fun HangmanImage(failedAttempts: Int, maxAttempts: Int) {
     )
 }
 
-/*
- * Creates and shows an AlertDialog with final score.
- */
 @Composable
 private fun AbandonGameDialog(
     onConfirm: () -> Unit,
@@ -385,11 +384,7 @@ private fun FinalScoreDialog(
     val activity = (LocalContext.current as Activity)
 
     AlertDialog(
-        onDismissRequest = {
-            // Dismiss the dialog when the user clicks outside the dialog or on the back
-            // button. If you want to disable that functionality, simply use an empty
-            // onCloseRequest.
-        },
+        onDismissRequest = {},
         title = { Text(text = stringResource(R.string.congratulations)) },
         text = { Text(text = stringResource(R.string.you_scored, score)) },
         modifier = modifier,
@@ -413,7 +408,7 @@ private fun FinalScoreDialog(
 @Preview(showBackground = true)
 @Composable
 fun GameScreenPreview() {
-    UnscrambleTheme {
+    AhorcadoTheme {
         GameScreen(onAbandon = {})
     }
 }

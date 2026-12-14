@@ -33,19 +33,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/**
- * ViewModel containing the app data and methods to process the data
- */
 class GameViewModel : ViewModel() {
 
-    // Game UI state
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     var userGuess by mutableStateOf("")
         private set
 
-    // Set of words used in the game
     private var usedWords: MutableSet<String> = mutableSetOf()
     private lateinit var currentWord: String
 
@@ -53,9 +48,6 @@ class GameViewModel : ViewModel() {
         resetGame()
     }
 
-    /*
-     * Re-initializes the game data to restart the game.
-     */
     fun resetGame(
         playerName: String = _uiState.value.playerName,
         category: Category = _uiState.value.category,
@@ -66,6 +58,7 @@ class GameViewModel : ViewModel() {
 
         pickRandomWord(category)
 
+        // Se crea un nuevo estado para restablecer todos los datos de la partida anterior
         _uiState.value = GameUiState(
             playerName = playerName,
             category = category,
@@ -77,17 +70,10 @@ class GameViewModel : ViewModel() {
         updateUserGuess("")
     }
 
-    /*
-     * Update the user's guess
-     */
     fun updateUserGuess(guessedWord: String) {
         userGuess = guessedWord
     }
 
-    /*
-     * Checks if the user's guess is correct.
-     * Increases the score accordingly.
-     */
     fun checkUserGuess() {
         val currentState = _uiState.value
 
@@ -97,7 +83,8 @@ class GameViewModel : ViewModel() {
         if (userGuess.length != 1 || !userGuess[0].isLetter()) {
             return
         }
-
+        
+        // Se normaliza la letra para que las mayúsculas y minúsculas se traten por igual
         val letter = userGuess.lowercase()[0]
 
         if (currentState.usedLetters.contains(letter)) {
@@ -144,7 +131,7 @@ class GameViewModel : ViewModel() {
                     isWordOver = isWordOver
                 )
             }
-
+            // Si la pista consume el último intento, la palabra se considera perdida
             if (isWordOver) {
                 finishWord(remainingAttempts > 0)
             }
@@ -195,9 +182,6 @@ class GameViewModel : ViewModel() {
         updateUserGuess("")
     }
 
-    /*
-     * Skip to next word
-     */
     fun skipWord() {
         if (_uiState.value.isWordOver && !_uiState.value.isGameOver) {
             updateGameState()
@@ -205,10 +189,6 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    /*
-     * Picks a new currentWord and currentScrambledWord and updates UiState according to
-     * current game state.
-     */
     private fun updateGameState() {
         val currentState = _uiState.value
 
@@ -238,7 +218,6 @@ class GameViewModel : ViewModel() {
     }
 
     private fun pickRandomWord(category: Category) {
-        // Continue picking up a new random word until you get one that hasn't been used before
         val words: Set<String>
 
         if (category == Category.ANIMALES) {
