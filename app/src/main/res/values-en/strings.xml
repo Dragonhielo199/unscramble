@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="try_letter">Try letter</string>
+    <string name="next_word">Continue</string>
+    <string name="word_progress">Word %1$d of %2$d</string>
+    <string name="remaining_attempts">Remaining attempts: %1$d/%2$d</string>
+    <string name="used_letters">Used letters: %1$s</string>
+    <string name="word_guessed">Word Guessed!</string>
+    <string name="word_not_guessed">Word not guessed</string>
+    <string name="repeated_letter">Letter already used</string>
+    <string name="enter_letter">Enter a letter</string>
+    <string name="score">Score: %d</string>
+    <string name="congratulations">Congratulations!</string>
+    <string name="you_scored">You scored %d points</string>
+    <string name="exit">Exit</string>
+    <string name="play_again">Play again</string>
+    <string name="player_name">Player name</string>
+    <string name="empty_player_name">Enter a name</string>
+    <string name="play">Play</string>
+    <string name="select_category">Select a category</string>
+    <string name="animals">Animals</string>
+    <string name="computer_science">Computer science</string>
+    <string name="sports">Sports</string>
+    <string name="select_difficulty">Difficulty</string>
+    <string name="easy">Easy</string>
+    <string name="normal">Normal</string>
+    <string name="hard">Hard</string>
+    <string name="current_player">Player: %1$s</string>
+    <string name="current_category">Category: %1$s</string>
+    <string name="hint">Hint</string>
+    <string name="abandon">Quit</string>
+    <string name="abandon_game">Quit game</string>
+    <string name="abandon_message">Are you sure you want yo quit the game? Yo will lose you progress</string>
+    <string name="cancel">Cancel</string>
+    <string name="result">Results</string>
+    <string name="played_words">Played words</string>
+    <string name="guessed">Guessed</string>
+    <string name="not_guessed">Not guessed</string>
+    <string name="share_score">Share score</string>
+    <string name="share_message">%1$s scored %2$d points in El Ahorcado</string>
+    <string name="settings">Settings</string>
+    <string name="dark_theme">Dark theme</string>
+    <string name="words_per_game">Words per game</string>
+    <string name="enable_hints">Enable hints</string>
+    <string name="show_category">Show category</string>
+</resources>

@@ -21,7 +21,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.unscramble"
+    namespace = "com.dam.ahorcado"
     compileSdk = 35
 
     defaultConfig {

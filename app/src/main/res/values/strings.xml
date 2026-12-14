@@ -15,7 +15,7 @@
   -->
 
 <resources>
-    <string name="app_name">El Ahorcado</string>
+    <string name="app_name" translatable="false">El Ahorcado</string>
     <string name="try_letter">Probar letra</string>
     <string name="next_word">Continuar</string>
     <string name="word_progress">Palabra %1$d de %2$d</string>
